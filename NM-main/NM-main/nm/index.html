@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura - Trainer Session Attendance Dashboard</title>
+  <meta name="description" content="A premium, glassmorphic daily session attendance tracker for training managers. Track, filter, analyze, and manage multiple student batches.">
+  
+  <!-- Font Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- ChartJS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Interactive Animated Background Background -->
+  <div class="glow-bg">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar glass-panel">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-text">
+          <h2>AURA</h2>
+          <span>Attendance Suite</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard" id="btn-tab-dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="mark-attendance" id="btn-tab-mark">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Mark Attendance</span>
+        </button>
+        <button class="nav-item" data-tab="batch-logs" id="btn-tab-logs">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span>Attendance Logs</span>
+        </button>
+        <button class="nav-item" data-tab="admin" id="btn-tab-admin">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Manage System</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle-container">
+          <span class="theme-label"><i class="fa-solid fa-moon"></i> Dark Mode</span>
+          <label class="toggle-switch-theme">
+            <input type="checkbox" id="theme-checkbox" checked>
+            <span class="theme-slider"></span>
+          </label>
+        </div>
+        <div class="user-profile">
+          <div class="avatar">TM</div>
+          <div class="profile-info">
+            <p class="profile-name">Sarah Connor</p>
+            <p class="profile-role">Training Manager</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header Bar -->
+      <header class="top-header glass-panel">
+        <div class="header-welcome">
+          <h1 id="header-title">Overview</h1>
+          <p class="header-subtitle" id="header-date">Wednesday, June 24, 2026</p>
+        </div>
+        
+        <div class="header-actions">
+          <div class="quick-status">
+            <span class="pulse-indicator"></span>
+            <span class="status-text">System Synced</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="view-viewport">
+        
+        <!-- DASHBOARD TAB -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <!-- Overview Cards -->
+          <div class="stats-grid">
+            <div class="stat-card glass-panel card-hover">
+              <div class="stat-icon icon-blue">
+                <i class="fa-solid fa-layer-group"></i>
+              </div>
+              <div class="stat-details">
+                <p class="stat-label">Active Batches</p>
+                <h3 class="stat-value" id="stat-total-batches">0</h3>
+              </div>
+              <div class="stat-meta">
+                <span class="meta-trend text-neutral"><i class="fa-solid fa-clock-rotate-left"></i> Multi-track</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-panel card-hover">
+              <div class="stat-icon icon-purple">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div class="stat-details">
+                <p class="stat-label">Total Trainees</p>
+                <h3 class="stat-value" id="stat-total-trainees">0</h3>
+              </div>
+              <div class="stat-meta">
+                <span class="meta-trend text-neutral"><i class="fa-solid fa-id-card"></i> Registered</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-panel card-hover">
+              <div class="stat-icon icon-emerald" id="stat-rate-icon">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="stat-details">
+                <p class="stat-label">Avg. Attendance</p>
+                <h3 class="stat-value" id="stat-avg-attendance">0%</h3>
+              </div>
+              <div class="stat-meta">
+                <span class="meta-trend" id="stat-rate-trend"><i class="fa-solid fa-arrow-trend-up"></i> Healthy</span>
+              </div>
+            </div>
+
+            <div class="stat-card glass-panel card-hover">
+              <div class="stat-icon icon-orange">
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+              <div class="stat-details">
+                <p class="stat-label">Sessions Logged</p>
+                <h3 class="stat-value" id="stat-sessions-logged">0</h3>
+              </div>
+              <div class="stat-meta">
+                <span class="meta-trend text-neutral"><i class="fa-solid fa-database"></i> Database Store</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & Batch performance -->
+          <div class="dashboard-grid">
+            <!-- Weekly trend graph -->
+            <div class="chart-container glass-panel">
+              <div class="card-header">
+                <h3>Attendance Performance Trend</h3>
+                <span class="badge badge-accent">Last 7 Sessions</span>
+              </div>
+              <div class="chart-body">
+                <canvas id="attendanceTrendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Batch performance leaderboard -->
+            <div class="leaderboard-container glass-panel">
+              <div class="card-header">
+                <h3>Batch Performance Index</h3>
+                <span class="tooltip-info"><i class="fa-solid fa-circle-info"></i> Ranked</span>
+              </div>
+              <div class="leaderboard-list" id="batch-leaderboard">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MARK ATTENDANCE TAB -->
+        <section id="tab-mark-attendance" class="tab-panel">
+          <div class="action-bar-glass glass-panel">
+            <div class="selector-row">
+              <div class="form-group-custom">
+                <label for="mark-batch-select"><i class="fa-solid fa-layer-group"></i> Select Batch</label>
+                <select id="mark-batch-select" class="custom-select">
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+
+              <div class="form-group-custom">
+                <label for="mark-date-input"><i class="fa-solid fa-calendar-day"></i> Select Date</label>
+                <input type="date" id="mark-date-input" class="custom-date-input">
+              </div>
+            </div>
+
+            <div class="mark-shortcuts">
+              <button class="btn btn-secondary btn-icon-only" id="btn-mark-all-present" title="Mark All Present">
+                <i class="fa-solid fa-check-double text-emerald"></i> <span>All Present</span>
+              </button>
+              <button class="btn btn-secondary btn-icon-only" id="btn-mark-all-absent" title="Mark All Absent">
+                <i class="fa-solid fa-times-circle text-danger"></i> <span>All Absent</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Student list card -->
+          <div class="attendance-table-container glass-panel">
+            <div class="table-header-bar">
+              <h3 id="mark-list-title">Trainee Roster</h3>
+              <span class="trainee-counter" id="mark-roster-count">0 Trainees Loaded</span>
+            </div>
+            
+            <div class="roster-grid" id="attendance-roster-grid">
+              <!-- Dynamically populated roster list -->
+            </div>
+
+            <div class="save-bar">
+              <div id="save-status-msg" class="save-status-msg"></div>
+              <button class="btn btn-primary" id="btn-save-attendance">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Save Daily Log
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATTENDANCE LOGS TAB -->
+        <section id="tab-batch-logs" class="tab-panel">
+          <!-- Filtering Bar -->
+          <div class="action-bar-glass glass-panel flex-column">
+            <div class="filters-grid">
+              <div class="form-group-custom">
+                <label for="filter-batch-select"><i class="fa-solid fa-layer-group"></i> Select Batch</label>
+                <select id="filter-batch-select" class="custom-select">
+                  <option value="all">All Batches</option>
+                  <!-- Dynamically populated -->
+                </select>
+              </div>
+
+              <div class="form-group-custom">
+                <label for="filter-start-date"><i class="fa-solid fa-calendar-day"></i> Start Date</label>
+                <input type="date" id="filter-start-date" class="custom-date-input">
+              </div>
+
+              <div class="form-group-custom">
+                <label for="filter-end-date"><i class="fa-solid fa-calendar-day"></i> End Date</label>
+                <input type="date" id="filter-end-date" class="custom-date-input">
+              </div>
+
+              <div class="form-group-custom">
+                <label for="search-student-input"><i class="fa-solid fa-magnifying-glass"></i> Search Name</label>
+                <input type="text" id="search-student-input" class="custom-text-input" placeholder="Type student name...">
+              </div>
+            </div>
+            
+            <div class="filter-actions-row">
+              <button class="btn btn-secondary" id="btn-clear-filters">
+                <i class="fa-solid fa-arrow-rotate-left"></i> Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- Logs Table -->
+          <div class="logs-table-container glass-panel">
+            <div class="table-header-bar flex-row-responsive">
+              <div class="header-left">
+                <h3>Performance & Logs Matrix</h3>
+                <p class="subtitle-desc">Interactive overview of trainee compliance rates</p>
+              </div>
+              <div class="header-right">
+                <span class="legend-item"><span class="legend-dot present"></span> Present</span>
+                <span class="legend-item"><span class="legend-dot absent"></span> Absent</span>
+                <span class="legend-item"><span class="legend-dot empty"></span> Unmarked</span>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="premium-table">
+                <thead>
+                  <tr>
+                    <th>Trainee Details</th>
+                    <th>Batch</th>
+                    <th>Attendance %</th>
+                    <th>Sessions Count</th>
+                    <th>Logs (Past 7 Active Days)</th>
+                  </tr>
+                </thead>
+                <tbody id="logs-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMINISTRATION TAB -->
+        <section id="tab-admin" class="tab-panel">
+          <div class="admin-split-grid">
+            <!-- Add Batch -->
+            <div class="glass-panel form-card">
+              <div class="card-header-icon border-blue">
+                <i class="fa-solid fa-folder-plus text-blue"></i>
+                <div>
+                  <h3>Create New Batch</h3>
+                  <p>Establish a new track for trainees</p>
+                </div>
+              </div>
+
+              <form id="form-create-batch" class="admin-form">
+                <div class="form-group-custom full-width">
+                  <label for="new-batch-name">Batch Name</label>
+                  <input type="text" id="new-batch-name" class="custom-text-input" placeholder="e.g. Batch Delta - Python Core" required>
+                </div>
+
+                <div class="form-group-custom full-width">
+                  <label for="new-batch-trainer">Trainer Name</label>
+                  <input type="text" id="new-batch-trainer" class="custom-text-input" placeholder="e.g. Marcus Aurelius" required>
+                </div>
+
+                <div class="form-group-custom full-width">
+                  <label for="new-batch-schedule">Schedule / Timeline</label>
+                  <input type="text" id="new-batch-schedule" class="custom-text-input" placeholder="e.g. Mon, Wed, Fri - 4:00 PM" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full-width">
+                  <i class="fa-solid fa-plus"></i> Initialize Batch
+                </button>
+              </form>
+            </div>
+
+            <!-- Add Trainee -->
+            <div class="glass-panel form-card">
+              <div class="card-header-icon border-purple">
+                <i class="fa-solid fa-user-plus text-purple"></i>
+                <div>
+                  <h3>Register Trainee</h3>
+                  <p>Enroll a student into an existing batch</p>
+                </div>
+              </div>
+
+              <form id="form-add-trainee" class="admin-form">
+                <div class="form-group-custom full-width">
+                  <label for="new-trainee-name">Trainee Full Name</label>
+                  <input type="text" id="new-trainee-name" class="custom-text-input" placeholder="e.g. Jean-Luc Picard" required>
+                </div>
+
+                <div class="form-group-custom full-width">
+                  <label for="new-trainee-email">Email Address</label>
+                  <input type="email" id="new-trainee-email" class="custom-text-input" placeholder="e.g. captain@enterprise.federation" required>
+                </div>
+
+                <div class="form-group-custom full-width">
+                  <label for="new-trainee-batch">Assign to Batch</label>
+                  <select id="new-trainee-batch" class="custom-select" required>
+                    <!-- Dynamically populated -->
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full-width">
+                  <i class="fa-solid fa-user-plus"></i> Enroll Student
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Existing Batches List -->
+          <div class="glass-panel admin-batches-section">
+            <div class="card-header">
+              <h3>Currently Managed Batches</h3>
+              <p class="subtitle-desc">Total tracks currently operating in Aura system</p>
+            </div>
+            <div class="admin-batches-grid" id="admin-batches-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Dynamic Floating Notifications (Toast System) -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Custom Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
